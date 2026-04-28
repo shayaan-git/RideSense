@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}Browse Cars{% endblock %}
+
+{% block content %}
+<!-- ── Hero ── -->
+<section class="rs-hero">
+  <div class="page-wrap" style="position:relative; z-index:1;">
+    <div class="verified-pill">100% Verified Listings</div>
+    <h1 class="hero-title">
+      Find Your Perfect <span class="accent">Pre-Owned</span> Car
+    </h1>
+    <p class="hero-subtitle">Thousands of second-hand vehicles. Real sellers. Zero middlemen.</p>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">{{ total_listings }}+</div>
+        <div class="stat-label">Listings</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">50+</div>
+        <div class="stat-label">Cities</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">200+</div>
+        <div class="stat-label">Sold This Month</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Search & Filters ── -->
+<div class="rs-search-section">
+  <div class="page-wrap">
+    <div class="search-box-wrap">
+      <form method="get" id="searchForm">
+        <div class="search-row">
+          <div class="search-input-wrap">
+            <i class="bi bi-search"></i>
+            <input type="text" name="q" value="{{ query }}"
+                   placeholder="Search by title, brand, model...">
+          </div>
+          <button type="button" class="btn-filter-toggle" onclick="toggleFilters()">
+            <i class="bi bi-sliders"></i> Filters
+            {% if has_filter %}<span style="background:var(--orange);color:white;border-radius:50%;width:18px;height:18px;font-size:0.7rem;display:inline-flex;align-items:center;justify-content:center;">✓</span>{% endif %}
+          </button>
+        </div>
+
+        <!-- Expanded Filters -->
+        <div id="filterPanel" style="display: {% if show_filters %}block{% else %}none{% endif %};">
+          <div class="filter-grid">
+            <select name="brand" class="form-select">
+              <option value="">All Brands</option>
+              {% for b in all_brands %}
+                <option value="{{ b }}" {% if brand == b %}selected{% endif %}>{{ b }}</option>
+              {% endfor %}
+            </select>
+
+            <select name="fuel_type" class="form-select">
+              <option value="">All Fuel Types</option>
+              <option value="Petrol"   {% if fuel_type == 'Petrol' %}selected{% endif %}>Petrol</option>
+              <option value="Diesel"   {% if fuel_type == 'Diesel' %}selected{% endif %}>Diesel</option>
+              <option value="Electric" {% if fuel_type == 'Electric' %}selected{% endif %}>Electric</option>
+              <option value="CNG"      {% if fuel_type == 'CNG' %}selected{% endif %}>CNG</option>
+              <option value="Hybrid"   {% if fuel_type == 'Hybrid' %}selected{% endif %}>Hybrid</option>
+            </select>
+
+            <select name="transmission" class="form-select">
+              <option value="">All Transmissions</option>
+              <option value="Manual"    {% if transmission == 'Manual' %}selected{% endif %}>Manual</option>
+              <option value="Automatic" {% if transmission == 'Automatic' %}selected{% endif %}>Automatic</option>
+            </select>
+
+            <input type="number" name="min_price" value="{{ min_price }}" placeholder="Min Price (₹)">
+            <input type="number" name="max_price" value="{{ max_price }}" placeholder="Max Price (₹)">
+
+            <input type="text" name="location" value="{{ location }}"
+                   placeholder="Filter by location (city)" class="filter-location">
+
+            <div class="filter-actions" style="grid-column: 1/-1;">
+              <a href="{% url 'home' %}" class="btn-rs-reset">Clear All</a>
+              <button type="submit" class="btn-rs-primary">Apply Filters</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Feature Badges -->
+    <div class="feature-badges">
+      <div class="feature-badge"><i class="bi bi-shield-check text-success"></i> Verified Sellers</div>
+      <div class="feature-badge"><i class="bi bi-graph-up-arrow text-warning"></i> Best Market Prices</div>
+      <div class="feature-badge"><i class="bi bi-car-front" style="color:var(--navy)"></i> Wide Selection</div>
+    </div>
+
+    <!-- Count -->
+    <div class="listings-meta">
+      <span class="listings-count">{{ total_count }} cars available</span>
+      {% if has_filter %}
+        <a href="{% url 'home' %}" class="btn-rs-reset" style="font-size:0.82rem;">
+          <i class="bi bi-x-circle"></i> Clear filters
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Grid -->
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-4">
+      {% for listing in listings %}
+      <div class="col">
+        <div class="car-card h-100" onclick="window.location='{% url 'listing_detail' listing.pk %}'">
+          <div class="car-card-img">
+            <img src="{% if listing.image_url %}{{ listing.image_url }}{% else %}{{ listing.placeholder_image }}{% endif %}"
+                 alt="{{ listing.title }}"
+                 onerror="this.src='{{ listing.placeholder_image }}'">
+            <span class="fuel-badge {{ listing.fuel_badge_class }}">{{ listing.fuel_type }}</span>
+            {% if user.is_authenticated %}
+              <a href="{% url 'toggle_favorite' listing.pk %}"
+                 class="fav-btn {% if listing.pk in favorite_ids %}active{% endif %}"
+                 onclick="event.stopPropagation();"
+                 title="{% if listing.pk in favorite_ids %}Remove from favorites{% else %}Add to favorites{% endif %}">
+                <i class="bi bi-heart{% if listing.pk in favorite_ids %}-fill{% endif %}"></i>
+              </a>
+            {% else %}
+              <a href="{% url 'login' %}" class="fav-btn" onclick="event.stopPropagation();" title="Login to save">
+                <i class="bi bi-heart"></i>
+              </a>
+            {% endif %}
+          </div>
+          <div class="car-card-body">
+            <div class="card-title-row">
+              <span class="car-title">{{ listing.title|truncatechars:28 }}</span>
+              <span class="car-price">{{ listing.formatted_price }}</span>
+            </div>
+            <div class="car-brand">{{ listing.brand }} · {{ listing.model }}</div>
+            <div class="car-specs">
+              <span class="car-spec"><i class="bi bi-calendar3"></i> {{ listing.year }}</span>
+              <span class="car-spec"><i class="bi bi-speedometer"></i> {{ listing.mileage|floatformat:0 }} km</span>
+              <span class="car-spec"><i class="bi bi-gear"></i> {{ listing.transmission }}</span>
+            </div>
+            <div class="card-footer-row">
+              <span class="car-location"><i class="bi bi-geo-alt"></i> {{ listing.location }}</span>
+              <a href="{% url 'listing_detail' listing.pk %}"
+                 class="btn-view-details"
+                 onclick="event.stopPropagation();">View Details</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <div class="empty-state">
+          <i class="bi bi-car-front empty-icon"></i>
+          <div class="empty-title">No cars found</div>
+          <div class="empty-text">Try adjusting your search or filters</div>
+          <a href="{% url 'home' %}" class="btn-rs-orange">Clear Filters</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleFilters() {
+  const panel = document.getElementById('filterPanel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

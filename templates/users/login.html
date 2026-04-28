@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo"><span class="material-symbols-outlined">
+        search_hands_free
+      </span></div>
+    <h1 class="auth-title">Welcome to RideSense</h1>
+    <p class="auth-subtitle">Sign in to continue</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="rs-label">Email or Username</label>
+        <div style="position:relative;">
+          <i class="bi bi-envelope"
+            style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);"></i>
+          {{ form.username }}
+        </div>
+        {% if form.username.errors %}
+        <div style="color:#dc2626;font-size:0.78rem;margin-top:4px;">{{ form.username.errors|join:', ' }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="rs-label">Password</label>
+        <div style="position:relative;">
+          <i class="bi bi-lock"
+            style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);"></i>
+          {{ form.password }}
+        </div>
+        {% if form.password.errors %}
+        <div style="color:#dc2626;font-size:0.78rem;margin-top:4px;">{{ form.password.errors|join:', ' }}</div>
+        {% endif %}
+      </div>
+
+      {% if form.non_field_errors %}
+      <div class="rs-alert rs-alert-error">
+        <i class="bi bi-exclamation-circle"></i>
+        {{ form.non_field_errors|join:', ' }}
+      </div>
+      {% endif %}
+
+      <button type="submit" class="btn-rs-sign" style="margin-top:8px;">Sign in</button>
+    </form>
+
+    <div style="display:flex;justify-content:space-between;margin-top:14px;">
+      <span style="font-size:0.8rem;color:var(--text-muted);">Forgot password?</span>
+      <div class="auth-footer-text" style="margin-top:0;">
+        Need an account? <a href="{% url 'register' %}">Sign up</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

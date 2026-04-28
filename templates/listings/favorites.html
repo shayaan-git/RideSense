@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}My Favorites{% endblock %}
+
+{% block content %}
+<div class="page-wrap section-pad">
+  <!-- Header -->
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:32px;">
+    <div style="width:48px;height:48px;background:#fee2e2;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;">❤️</div>
+    <div>
+      <h1 class="rs-page-title">My Favorites</h1>
+      <p class="rs-page-subtitle">{{ favorites|length }} saved car{% if favorites|length != 1 %}s{% endif %}</p>
+    </div>
+  </div>
+
+  {% if favorites %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+      {% for fav in favorites %}
+      <div class="col">
+        <div class="car-card h-100" onclick="window.location='{% url 'listing_detail' fav.listing.pk %}'">
+          <div class="car-card-img">
+            <img src="{% if fav.listing.image_url %}{{ fav.listing.image_url }}{% else %}{{ fav.listing.placeholder_image }}{% endif %}"
+                 alt="{{ fav.listing.title }}"
+                 onerror="this.src='{{ fav.listing.placeholder_image }}'">
+            <span class="fuel-badge {{ fav.listing.fuel_badge_class }}">{{ fav.listing.fuel_type }}</span>
+            <a href="{% url 'toggle_favorite' fav.listing.pk %}"
+               class="fav-btn active"
+               onclick="event.stopPropagation();"
+               title="Remove from favorites">
+              <i class="bi bi-heart-fill"></i>
+            </a>
+          </div>
+          <div class="car-card-body">
+            <div class="card-title-row">
+              <span class="car-title">{{ fav.listing.title|truncatechars:28 }}</span>
+              <span class="car-price">{{ fav.listing.formatted_price }}</span>
+            </div>
+            <div class="car-brand">{{ fav.listing.brand }} · {{ fav.listing.model }}</div>
+            <div class="car-specs">
+              <span class="car-spec"><i class="bi bi-calendar3"></i> {{ fav.listing.year }}</span>
+              <span class="car-spec"><i class="bi bi-speedometer"></i> {{ fav.listing.mileage|floatformat:0 }} km</span>
+              <span class="car-spec"><i class="bi bi-gear"></i> {{ fav.listing.transmission }}</span>
+            </div>
+            <div class="card-footer-row">
+              <span class="car-location"><i class="bi bi-geo-alt"></i> {{ fav.listing.location }}</span>
+              <a href="{% url 'listing_detail' fav.listing.pk %}"
+                 class="btn-view-details"
+                 onclick="event.stopPropagation();">View Details</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state" style="padding:100px 20px;">
+      <i class="bi bi-heart empty-icon"></i>
+      <div class="empty-title">No favorites yet</div>
+      <div class="empty-text">Browse cars and tap the heart icon to save them here.</div>
+      <a href="{% url 'home' %}" class="btn-rs-orange">
+        <i class="bi bi-search"></i> Browse Cars
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Delete Listing{% endblock %}
+
+{% block content %}
+<div class="page-wrap section-pad" style="max-width:500px;">
+  <div class="detail-card" style="text-align:center;padding:40px;">
+    <div style="font-size:3rem;margin-bottom:16px;">🗑️</div>
+    <h2 style="font-family:'Manrope',sans-serif;font-weight:700;margin-bottom:8px;">Delete Listing?</h2>
+    <p style="color:var(--text-muted);margin-bottom:8px;">This will permanently delete:</p>
+    <p style="font-weight:600;color:var(--text-main);margin-bottom:28px;">{{ listing.title }}</p>
+    <div style="display:flex;gap:12px;">
+      <a href="{% url 'dashboard' %}" class="btn-rs-outline" style="flex:1;justify-content:center;">Cancel</a>
+      <form method="post" style="flex:1;">
+        {% csrf_token %}
+        <button type="submit" class="btn-rs-danger" style="width:100%;padding:10px 0;font-size:0.875rem;">
+          Yes, Delete
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}{% if action == 'Edit' %}Edit Listing{% else %}Sell Your Car{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-wrap section-pad" style="max-width:760px;">
+  <!-- Header -->
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:28px;">
+    <div style="width:48px;height:48px;background:linear-gradient(135deg,var(--orange),#f97316);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;">🚗</div>
+    <div>
+      <h1 style="font-family:'Manrope',sans-serif;font-size:1.5rem;font-weight:800;margin:0;">
+        {% if action == 'Edit' %}Edit Listing{% else %}Sell Your Car{% endif %}
+      </h1>
+      <p style="color:var(--text-muted);font-size:0.875rem;margin:2px 0 0;">Fill in the details about your vehicle</p>
+    </div>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <!-- Basic Info -->
+    <div class="rs-form-section">
+      <div class="rs-form-section-title"><i class="bi bi-info-circle" style="color:var(--orange);"></i> Basic Information</div>
+      <div class="mb-3">
+        <label class="rs-label">Listing Title <span class="required-star">*</span></label>
+        {{ form.title }}
+        {% if form.title.errors %}<div style="color:#dc2626;font-size:0.78rem;margin-top:4px;">{{ form.title.errors|join:', ' }}</div>{% endif %}
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="rs-label">Brand <span class="required-star">*</span></label>
+          {{ form.brand }}
+          {% if form.brand.errors %}<div style="color:#dc2626;font-size:0.78rem;margin-top:4px;">{{ form.brand.errors|join:', ' }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="rs-label">Model <span class="required-star">*</span></label>
+          {{ form.model }}
+          {% if form.model.errors %}<div style="color:#dc2626;font-size:0.78rem;margin-top:4px;">{{ form.model.errors|join:', ' }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="rs-label">Year <span class="required-star">*</span></label>
+          {{ form.year }}
+          {% if form.year.errors %}<div style="color:#dc2626;font-size:0.78rem;margin-top:4px;">{{ form.year.errors|join:', ' }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="rs-label">Mileage (km)</label>
+          {{ form.mileage }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Technical Details -->
+    <div class="rs-form-section">
+      <div class="rs-form-section-title"><i class="bi bi-gear" style="color:var(--orange);"></i> Technical Details</div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="rs-label">Fuel Type</label>
+          {{ form.fuel_type }}
+        </div>
+        <div class="col-md-6">
+          <label class="rs-label">Transmission</label>
+          {{ form.transmission }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Pricing & Location -->
+    <div class="rs-form-section">
+      <div class="rs-form-section-title"><i class="bi bi-tag" style="color:var(--orange);"></i> Pricing & Location</div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="rs-label">Price (₹) <span class="required-star">*</span></label>
+          {{ form.price }}
+          {% if form.price.errors %}<div style="color:#dc2626;font-size:0.78rem;margin-top:4px;">{{ form.price.errors|join:', ' }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="rs-label">Location</label>
+          {{ form.location }}
+        </div>
+        <div class="col-12">
+          <label class="rs-label">Status</label>
+          {{ form.status }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Description & Photo -->
+    <div class="rs-form-section">
+      <div class="rs-form-section-title"><i class="bi bi-camera" style="color:var(--orange);"></i> Description & Photo</div>
+      <div class="mb-3">
+        <label class="rs-label">Description</label>
+        {{ form.description }}
+      </div>
+      <div>
+        <label class="rs-label">Car Photo URL</label>
+        <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">Paste a direct image URL (from Unsplash, Imgur, etc.)</p>
+        {{ form.image_url }}
+        {% if form.image_url.errors %}<div style="color:#dc2626;font-size:0.78rem;margin-top:4px;">{{ form.image_url.errors|join:', ' }}</div>{% endif %}
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div style="display:flex;gap:12px;">
+      <a href="{% url 'dashboard' %}" class="btn-rs-outline" style="flex:1;justify-content:center;">Cancel</a>
+      <button type="submit" class="btn-rs-orange" style="flex:2;justify-content:center;padding:12px;">
+        <i class="bi bi-check-circle"></i>
+        {% if action == 'Edit' %}Update Listing{% else %}Post Listing{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

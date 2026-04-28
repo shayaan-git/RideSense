@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-wrap section-pad">
+  <!-- Header -->
+  <div class="rs-page-header">
+    <div>
+      <h1 class="rs-page-title">Dashboard</h1>
+      <p class="rs-page-subtitle">Welcome back, {{ user.username }}</p>
+    </div>
+    <a href="{% url 'listing_create' %}" class="btn-rs-orange">
+      <i class="bi bi-plus-lg"></i> New Listing
+    </a>
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+      <div class="stat-card blue">
+        <div class="stat-val">{{ listings_count }}</div>
+        <div class="stat-lbl">My Listings</div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="stat-card amber">
+        <div class="stat-val">{{ enquiries_count }}</div>
+        <div class="stat-lbl">Enquiries Received</div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="stat-card green">
+        <div class="stat-val">{{ active_count }}</div>
+        <div class="stat-lbl">Active Listings</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="rs-tabs">
+    <button class="rs-tab active" id="tab-listings" onclick="showTab('listings')">
+      <i class="bi bi-car-front"></i> My Listings
+    </button>
+    <button class="rs-tab" id="tab-enquiries" onclick="showTab('enquiries')">
+      <i class="bi bi-chat-dots"></i> Enquiries Received
+      {% if enquiries_count > 0 %}
+        <span style="background:var(--orange);color:white;border-radius:50%;width:20px;height:20px;font-size:0.7rem;display:inline-flex;align-items:center;justify-content:center;">{{ enquiries_count }}</span>
+      {% endif %}
+    </button>
+  </div>
+
+  <!-- My Listings Tab -->
+  <div id="panel-listings">
+    {% if user_listings %}
+      {% for listing in user_listings %}
+      <div class="listing-row">
+        <img class="listing-row-img"
+             src="{% if listing.image_url %}{{ listing.image_url }}{% else %}{{ listing.placeholder_image }}{% endif %}"
+             alt="{{ listing.title }}"
+             onerror="this.src='{{ listing.placeholder_image }}'">
+        <div class="listing-row-info">
+          <div class="listing-row-title">{{ listing.title }}</div>
+          <div class="listing-row-meta">
+            {{ listing.brand }} · {{ listing.model }} · {{ listing.year }} · {{ listing.location }}
+          </div>
+        </div>
+        <span class="listing-row-price">{{ listing.formatted_price }}</span>
+        <span class="status-badge status-{{ listing.status }}">{{ listing.get_status_display }}</span>
+        <div class="listing-row-actions">
+          <a href="{% url 'listing_edit' listing.pk %}" class="btn-rs-edit">
+            <i class="bi bi-pencil"></i> Edit
+          </a>
+          <a href="{% url 'listing_delete' listing.pk %}" class="btn-rs-danger">
+            <i class="bi bi-trash"></i>
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <i class="bi bi-car-front empty-icon"></i>
+        <div class="empty-title">No listings yet</div>
+        <div class="empty-text">Post your first car and reach thousands of buyers.</div>
+        <a href="{% url 'listing_create' %}" class="btn-rs-orange">
+          <i class="bi bi-plus-lg"></i> Post Your First Car
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Enquiries Tab -->
+  <div id="panel-enquiries" style="display:none;">
+    {% if enquiries_received %}
+      {% for enq in enquiries_received %}
+      <div class="enquiry-card">
+        <div class="enquiry-card-header">
+          <span class="enquiry-sender">
+            <i class="bi bi-person-circle" style="color:var(--orange);"></i>
+            {{ enq.user.username }}
+            {% if enq.user.phone %}· {{ enq.user.phone }}{% endif %}
+          </span>
+          <span class="enquiry-time">{{ enq.created_at|timesince }} ago</span>
+        </div>
+        <div class="enquiry-listing-name">
+          <i class="bi bi-car-front"></i>
+          <a href="{% url 'listing_detail' enq.listing.pk %}" style="color:var(--text-muted);text-decoration:none;">
+            {{ enq.listing.title }}
+          </a>
+        </div>
+        <div class="enquiry-message">{{ enq.message }}</div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <i class="bi bi-chat-dots empty-icon"></i>
+        <div class="empty-title">No enquiries yet</div>
+        <div class="empty-text">When buyers message you about your listings, they'll appear here.</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function showTab(tab) {
+  document.getElementById('panel-listings').style.display = tab === 'listings' ? 'block' : 'none';
+  document.getElementById('panel-enquiries').style.display = tab === 'enquiries' ? 'block' : 'none';
+  document.getElementById('tab-listings').className = 'rs-tab' + (tab === 'listings' ? ' active' : '');
+  document.getElementById('tab-enquiries').className = 'rs-tab' + (tab === 'enquiries' ? ' active' : '');
+}
+</script>
+{% endblock %}

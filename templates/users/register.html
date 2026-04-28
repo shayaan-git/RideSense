@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Create Account{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card" style="max-width:460px;">
+    <a href="{% url 'login' %}" style="font-size:0.85rem;color:var(--text-muted);text-decoration:none;display:block;margin-bottom:16px;">
+      <i class="bi bi-arrow-left"></i> Back to sign in
+    </a>
+    <h1 class="auth-title" style="text-align:left;font-size:1.3rem;">Create your account</h1>
+    <p class="auth-subtitle" style="text-align:left;margin-bottom:20px;">Join thousands of smart car buyers and sellers.</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="mb-3">
+        <label class="rs-label">Username <span class="required-star">*</span></label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          <div style="color:#dc2626;font-size:0.78rem;margin-top:4px;">{{ form.username.errors|join:', ' }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="rs-label">Email <span class="required-star">*</span></label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <div style="color:#dc2626;font-size:0.78rem;margin-top:4px;">{{ form.email.errors|join:', ' }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="rs-label">Phone <span style="font-weight:400;color:var(--text-muted);">(optional)</span></label>
+        {{ form.phone }}
+      </div>
+
+      <div class="mb-3">
+        <label class="rs-label">I am a... <span class="required-star">*</span></label>
+        {{ form.role }}
+      </div>
+
+      <div class="mb-3">
+        <label class="rs-label">Password <span class="required-star">*</span></label>
+        {{ form.password1 }}
+        {% if form.password1.errors %}
+          <div style="color:#dc2626;font-size:0.78rem;margin-top:4px;">{{ form.password1.errors|join:', ' }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="rs-label">Confirm Password <span class="required-star">*</span></label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}
+          <div style="color:#dc2626;font-size:0.78rem;margin-top:4px;">{{ form.password2.errors|join:', ' }}</div>
+        {% endif %}
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="rs-alert rs-alert-error">{{ form.non_field_errors|join:', ' }}</div>
+      {% endif %}
+
+      <button type="submit" class="btn-rs-sign">Create account</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

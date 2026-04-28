@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% block title %}{{ listing.title }}{% endblock %}
+
+{% block content %}
+<div class="page-wrap section-pad">
+  <!-- Back -->
+  <a href="{% url 'home' %}" style="display:inline-flex;align-items:center;gap:6px;color:var(--text-muted);text-decoration:none;font-size:0.875rem;margin-bottom:20px;">
+    <i class="bi bi-arrow-left"></i> Back to listings
+  </a>
+
+  <div class="row g-4">
+    <!-- Left: Image + Specs -->
+    <div class="col-lg-7">
+      <div style="position:relative;">
+        <img src="{% if listing.image_url %}{{ listing.image_url }}{% else %}{{ listing.placeholder_image }}{% endif %}"
+             alt="{{ listing.title }}"
+             class="detail-hero-img"
+             onerror="this.src='{{ listing.placeholder_image }}'">
+        <span class="fuel-badge {{ listing.fuel_badge_class }}" style="top:14px;left:14px;font-size:0.8rem;padding:5px 12px;">
+          {{ listing.fuel_type }}
+        </span>
+      </div>
+
+      <!-- Description -->
+      {% if listing.description %}
+      <div class="detail-card" style="margin-top:20px;">
+        <h5 style="font-family:'Manrope',sans-serif;font-weight:700;margin-bottom:12px;">About this car</h5>
+        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7;margin:0;">{{ listing.description }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Seller's Enquiries (if owner) -->
+      {% if user == listing.seller and enquiries %}
+      <div class="detail-card" style="margin-top:20px;">
+        <h5 style="font-family:'Manrope',sans-serif;font-weight:700;margin-bottom:16px;">
+          <i class="bi bi-chat-dots" style="color:var(--orange);"></i>
+          Enquiries ({{ enquiries|length }})
+        </h5>
+        {% for enq in enquiries %}
+        <div class="enquiry-card" style="margin-bottom:12px;">
+          <div class="enquiry-card-header">
+            <span class="enquiry-sender">{{ enq.user.username }}</span>
+            <span class="enquiry-time">{{ enq.created_at|timesince }} ago</span>
+          </div>
+          <div class="enquiry-message">{{ enq.message }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Right: Details + Actions -->
+    <div class="col-lg-5">
+      <div class="detail-card">
+        <!-- Status -->
+        <div style="margin-bottom:12px;">
+          <span class="status-badge status-{{ listing.status }}">{{ listing.get_status_display }}</span>
+          <span style="font-size:0.78rem;color:var(--text-muted);margin-left:8px;">
+            Posted {{ listing.created_at|timesince }} ago
+          </span>
+        </div>
+
+        <h1 class="detail-title">{{ listing.title }}</h1>
+        <div class="detail-price">{{ listing.formatted_price }}</div>
+
+        <div style="color:var(--text-muted);font-size:0.85rem;margin-top:6px;margin-bottom:20px;">
+          {{ listing.brand }} · {{ listing.model }}
+        </div>
+
+        <!-- Specs Grid -->
+        <div class="spec-grid">
+          <div class="spec-item">
+            <div class="spec-icon"><i class="bi bi-calendar3"></i></div>
+            <div class="spec-info">
+              <div class="spec-lbl">Year</div>
+              <div class="spec-val">{{ listing.year }}</div>
+            </div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-icon"><i class="bi bi-speedometer"></i></div>
+            <div class="spec-info">
+              <div class="spec-lbl">Mileage</div>
+              <div class="spec-val">{{ listing.mileage|floatformat:0 }} km</div>
+            </div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-icon"><i class="bi bi-fuel-pump"></i></div>
+            <div class="spec-info">
+              <div class="spec-lbl">Fuel Type</div>
+              <div class="spec-val">{{ listing.fuel_type }}</div>
+            </div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-icon"><i class="bi bi-gear"></i></div>
+            <div class="spec-info">
+              <div class="spec-lbl">Transmission</div>
+              <div class="spec-val">{{ listing.transmission }}</div>
+            </div>
+          </div>
+          <div class="spec-item" style="grid-column:span 2;">
+            <div class="spec-icon"><i class="bi bi-geo-alt"></i></div>
+            <div class="spec-info">
+              <div class="spec-lbl">Location</div>
+              <div class="spec-val">{{ listing.location }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        {% if user.is_authenticated %}
+          {% if user != listing.seller %}
+            <!-- Favorite Button -->
+            <a href="{% url 'toggle_favorite' listing.pk %}"
+               class="{% if is_favorite %}btn-rs-danger{% else %}btn-rs-outline{% endif %}"
+               style="width:100%;justify-content:center;display:flex;margin-bottom:10px;padding:11px;">
+              <i class="bi bi-heart{% if is_favorite %}-fill{% endif %}"></i>
+              {% if is_favorite %}Saved to Favorites{% else %}Save to Favorites{% endif %}
+            </a>
+          {% else %}
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <a href="{% url 'listing_edit' listing.pk %}" class="btn-rs-edit" style="flex:1;text-align:center;padding:10px;">
+                <i class="bi bi-pencil"></i> Edit
+              </a>
+              <a href="{% url 'listing_delete' listing.pk %}" class="btn-rs-danger" style="flex:1;text-align:center;padding:10px;">
+                <i class="bi bi-trash"></i> Delete
+              </a>
+            </div>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'login' %}" class="btn-rs-outline"
+             style="width:100%;justify-content:center;display:flex;margin-bottom:10px;padding:11px;">
+            <i class="bi bi-heart"></i> Login to Save
+          </a>
+        {% endif %}
+
+        <!-- Seller Info -->
+        <div style="background:#f8f9fa;border-radius:10px;padding:14px;margin-top:4px;">
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">Listed by</div>
+          <div style="font-weight:600;display:flex;align-items:center;gap:8px;">
+            <div style="width:32px;height:32px;background:var(--orange-soft);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--orange);font-size:0.9rem;">
+              {{ listing.seller.username|first|upper }}
+            </div>
+            {{ listing.seller.username }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Enquiry Form -->
+      {% if user.is_authenticated and user != listing.seller and listing.status == 'active' %}
+      <div class="detail-card">
+        <h5 style="font-family:'Manrope',sans-serif;font-weight:700;margin-bottom:16px;">
+          <i class="bi bi-chat-dots" style="color:var(--orange);"></i> Contact Seller
+        </h5>
+        <form method="post" action="{% url 'send_enquiry' listing.pk %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="rs-label">Your Message</label>
+            {{ enquiry_form.message }}
+          </div>
+          <button type="submit" class="btn-rs-orange" style="width:100%;justify-content:center;">
+            <i class="bi bi-send"></i> Send Enquiry
+          </button>
+        </form>
+      </div>
+      {% elif not user.is_authenticated %}
+      <div class="detail-card" style="text-align:center;">
+        <i class="bi bi-chat-dots" style="font-size:2rem;color:var(--text-light);"></i>
+        <p style="margin:12px 0;color:var(--text-muted);font-size:0.875rem;">Login to contact the seller</p>
+        <a href="{% url 'login' %}" class="btn-rs-orange" style="justify-content:center;width:100%;">Login</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Related Cars -->
+  {% if related %}
+  <div style="margin-top:40px;">
+    <h4 style="font-family:'Manrope',sans-serif;font-weight:700;margin-bottom:20px;">More {{ listing.brand }} Cars</h4>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+      {% for r in related %}
+      <div class="col">
+        <div class="car-card" onclick="window.location='{% url 'listing_detail' r.pk %}'">
+          <div class="car-card-img">
+            <img src="{% if r.image_url %}{{ r.image_url }}{% else %}{{ r.placeholder_image }}{% endif %}"
+                 alt="{{ r.title }}" onerror="this.src='{{ r.placeholder_image }}'">
+            <span class="fuel-badge {{ r.fuel_badge_class }}">{{ r.fuel_type }}</span>
+          </div>
+          <div class="car-card-body">
+            <div class="card-title-row">
+              <span class="car-title">{{ r.title|truncatechars:24 }}</span>
+              <span class="car-price">{{ r.formatted_price }}</span>
+            </div>
+            <div class="car-brand">{{ r.brand }} · {{ r.model }}</div>
+            <div class="card-footer-row">
+              <span class="car-location"><i class="bi bi-geo-alt"></i> {{ r.location }}</span>
+              <a href="{% url 'listing_detail' r.pk %}" class="btn-view-details" onclick="event.stopPropagation();">View</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
